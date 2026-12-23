@@ -1,0 +1,46 @@
+[project]
+name = "promptwall"
+version = "0.1.0"
+description = "A gateway for LLM calls: hides personal data, enforces budgets, caches and fails over"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Indrajeet Goudpatil" }]
+keywords = ["llm", "gateway", "pii", "privacy", "fastapi", "budget", "proxy"]
+dependencies = ["fastapi>=0.115", "httpx>=0.27", "pydantic>=2.9", "pyyaml>=6.0", "uvicorn>=0.32"]
+
+[project.optional-dependencies]
+claude = ["anthropic>=2.0"]
+
+[project.scripts]
+promptwall = "promptwall.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.8", "mypy>=1.13", "types-pyyaml", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/promptwall"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/promptwall/injection.py" = ["E501"]
+
+[tool.mypy]
+packages = ["promptwall"]
+strict = true
